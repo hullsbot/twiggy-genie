@@ -9,8 +9,8 @@ Three pieces, one TypeScript service:
 
 Safety is enforced **in code**, not in prompts: allergen and diet checks, the confirmation id, the ₹2,000 re-confirmation and the "yes before ordering" rule all hold even if the LLM misbehaves. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- **Live app:** `https://<your-service>.onrender.com`
-- **MCP endpoint:** `https://<your-service>.onrender.com/mcp`
+- **Live app:** `https://twiggy-genie-6f8p.onrender.com`
+- **MCP endpoint:** `https://twiggy-genie-6f8p.onrender.com/mcp`
 
 ## Run it locally
 
@@ -33,7 +33,7 @@ Without a `GEMINI_API_KEY` the Commerce API and MCP server work fully; only Geni
 ## Get a test token
 
 ```bash
-curl -X POST https://<host>/api/eval/token \
+curl -X POST https://twiggy-genie-6f8p.onrender.com/api/eval/token \
   -H "content-type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Delhi","budget":500}'
 # {"token":"eyJ..."}
@@ -48,16 +48,16 @@ curl -X POST https://<host>/api/eval/token \
 ```bash
 npx @modelcontextprotocol/inspector
 ```
-Transport **Streamable HTTP**, URL `https://<host>/mcp`, add header `Authorization: Bearer <token>`, Connect, Tools, List Tools.
+Transport **Streamable HTTP**, URL `https://twiggy-genie-6f8p.onrender.com/mcp`, add header `Authorization: Bearer <token>`, Connect, Tools, List Tools.
 
 **Cursor** (`~/.cursor/mcp.json`)
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<host>/mcp", "headers": { "Authorization": "Bearer <token>" } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-6f8p.onrender.com/mcp", "headers": { "Authorization": "Bearer <token>" } } } }
 ```
 
 **curl**
 ```bash
-curl -X POST https://<host>/mcp -H "authorization: Bearer <token>" \
+curl -X POST https://twiggy-genie-6f8p.onrender.com/mcp -H "authorization: Bearer <token>" \
   -H "content-type: application/json" -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
