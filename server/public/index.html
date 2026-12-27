@@ -96,13 +96,13 @@ function el(tag, attrs, ...kids) {
 async function api(path, opts = {}) {
   const res = await fetch(path, { ...opts, headers: { "content-type": "application/json", ...(state.token ? { authorization: "Bearer " + state.token } : {}), ...(opts.headers || {}) } });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status, data });
+  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText || ("HTTP " + res.status)), { status: res.status, data });
   return data;
 }
 /* Server-Sent Events over fetch (EventSource cannot send an Authorization header) */
 async function sse(path, opts, onEvent) {
   const res = await fetch(path, { ...opts, headers: { "content-type": "application/json", authorization: "Bearer " + state.token, ...(opts.headers || {}) } });
-  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || res.statusText); }
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || res.statusText || ("HTTP " + res.status)); }
   const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
   for (;;) {
     const { value, done } = await reader.read(); if (done) break;

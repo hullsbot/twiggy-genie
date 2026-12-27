@@ -11,4 +11,4 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GENIE_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash

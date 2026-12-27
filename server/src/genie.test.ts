@@ -136,3 +136,18 @@ test("/api/chat requires auth and reports a missing API key clearly", async () =
     assert.match(((await r.json()) as { error: string }).error, /GEMINI_API_KEY/);
   } finally { if (saved.a) process.env.GEMINI_API_KEY = saved.a; if (saved.b) process.env.GOOGLE_GENERATIVE_AI_API_KEY = saved.b; }
 });
+
+test("model fallback: an overloaded model hands over to the next; a bad key does not", async () => {
+  const { withFallback, isModelUnavailable } = G;
+  const ok = (text: string) => scripted([say(text), say(text), say(text)]);
+  const overloaded = new MockLanguageModelV4({ doGenerate: async () => { throw Object.assign(new Error("This model is currently experiencing high demand."), { statusCode: 503 }); } });
+  const badKey = new MockLanguageModelV4({ doGenerate: async () => { throw Object.assign(new Error("API key not valid"), { statusCode: 400 }); } });
+  assert.ok(isModelUnavailable(Object.assign(new Error("x"), { statusCode: 503 })));
+  assert.ok(isModelUnavailable(new Error("models/foo is not found for API version")));
+  assert.ok(!isModelUnavailable(Object.assign(new Error("API key not valid"), { statusCode: 400 })));
+
+  const token = await newUser({ diet: "veg", allergens: [], city: "Delhi" });
+  const r = await G.runTurn(G.newSession(), "something nice", { token, mcpUrl: `${base}/mcp`, model: withFallback([overloaded as any, ok("Fell back fine") as any]) as any });
+  assert.equal(r.text, "Fell back fine");
+  await assert.rejects(() => G.runTurn(G.newSession(), "hi", { token, mcpUrl: `${base}/mcp`, model: withFallback([badKey as any, ok("never") as any]) as any, maxSteps: 1 }), /API key not valid/);
+});

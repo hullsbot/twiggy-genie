@@ -23,6 +23,7 @@ if (n === 0) console.log("seeded", seed());
 export const app = express();
 app.use(cors({ exposedHeaders: ["Mcp-Session-Id", "WWW-Authenticate"] }));
 app.set("trust proxy", 1);
+app.use((req, res, next) => { if (req.path !== "/health") res.on("finish", () => console.log(new Date().toISOString().slice(11, 19), req.method, req.originalUrl, res.statusCode)); next(); });
 app.use(express.json({ limit: "100kb" }));
 
 const wrap = (fn: express.RequestHandler): express.RequestHandler => async (req, res, next) => {

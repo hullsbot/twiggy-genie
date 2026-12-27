@@ -21,7 +21,7 @@ if (!ids && chosen.length < 25) console.warn(`warning: the brief asks for at lea
 const server = app.listen(0);
 const mcpUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}/mcp`;
 const model = defaultModel();
-const modelName = process.env.GENIE_MODEL ?? "gemini-3.8-flash";
+const modelName = process.env.GENIE_MODEL ?? (await import("./genie.js")).DEFAULT_MODELS;
 const delayMs = Number(arg("delay-ms") ?? 1500);
 
 console.log(`Running ${chosen.length} intents with ${modelName} (delay ${delayMs} ms between turns)\n`);

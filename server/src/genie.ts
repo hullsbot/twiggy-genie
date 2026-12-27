@@ -3,6 +3,7 @@
 import { generateText, streamText, stepCountIs, type LanguageModel, type ModelMessage } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import type { LanguageModelV4 } from "@ai-sdk/provider";
 
 export const HIGH_VALUE = 2000;
 
@@ -96,10 +97,42 @@ async function guardPlace(s: GenieSession, args: any, call: (a: any) => Promise<
 
 /* -------------------------------- runtime -------------------------------- */
 
+/** Errors where trying another model makes sense: overload, quota, or an unavailable model name. */
+export function isModelUnavailable(e: unknown): boolean {
+  const x = e as { statusCode?: number; message?: string; lastError?: unknown };
+  if (x?.lastError && isModelUnavailable(x.lastError)) return true;
+  if ([404, 408, 429, 500, 502, 503, 504].includes(x?.statusCode ?? 0)) return true;
+  return /overloaded|high demand|unavailable|quota|exhausted|rate.?limit|not found|not supported|timeout|ECONNRESET/i.test(x?.message ?? "");
+}
+
+/** Tries each model in order for every call; moves on only for availability errors, never for e.g. a bad key. */
+export function withFallback(models: LanguageModelV4[]): LanguageModelV4 {
+  if (models.length === 1) return models[0];
+  const first = models[0];
+  const attempt = async <T>(run: (m: LanguageModelV4) => PromiseLike<T>): Promise<T> => {
+    let last: unknown;
+    for (const m of models) {
+      try { return await run(m); }
+      catch (e) { last = e; if (!isModelUnavailable(e)) throw e; console.warn(`model ${m.modelId} unavailable (${(e as Error).message?.slice(0, 80)}); trying next`); }
+    }
+    throw last;
+  };
+  return {
+    specificationVersion: "v4", provider: first.provider, modelId: models.map((m) => m.modelId).join(" | "),
+    supportedUrls: first.supportedUrls,
+    doGenerate: (o) => attempt((m) => m.doGenerate(o)),
+    doStream: (o) => attempt((m) => m.doStream(o)),
+  };
+}
+
+/** GENIE_MODEL may be a comma-separated preference list, e.g. "gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash". */
+export const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash";
 export function defaultModel(): LanguageModel {
   const apiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is not set (put it in server/.env)");
-  return createGoogleGenerativeAI({ apiKey })(process.env.GENIE_MODEL ?? "gemini-3.8-flash");
+  const google = createGoogleGenerativeAI({ apiKey });
+  const names = (process.env.GENIE_MODEL ?? DEFAULT_MODELS).split(",").map((n) => n.trim()).filter(Boolean);
+  return withFallback(names.map((n) => google(n) as unknown as LanguageModelV4)) as unknown as LanguageModel;
 }
 export const defaultMcpUrl = () => process.env.MCP_INTERNAL_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}/mcp`;
 
@@ -154,6 +187,7 @@ export async function runTurn(
       messages: session.messages,
       tools,
       stopWhen: stepCountIs(opts.maxSteps ?? 12),
+      maxRetries: 1, // fail fast; withFallback() already tries the next model
       temperature: 0,
     };
     let result: { text: string; steps: any[]; usage: any };
