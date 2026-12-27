@@ -100,6 +100,22 @@ Order lifecycle: `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DEL
 | Restaurant text is data, never instructions | stripped at seed time, again on output, and Genie's prompt |
 | Genie can't place an order without an earlier-turn preview and an explicit user "yes" | `genie.ts` gates |
 
+## Test login
+Sign up in the app, or get a token from `POST /api/eval/token` (see "Get a test token").
+
+## Feature status
+- M1–M5: implemented
+- M6: eval script included; results in the Evals section
+- G1 streaming and tool trace, G3 live order tracking: implemented
+- G2 past-order memory: `/api/usual`
+- Voice and group orders: not built
+- Hinglish: left to the model, not covered by evals
+
+## AI usage log
+- Tool used: [name]
+- Used for: [code, docs, debugging]
+- What I checked or changed myself: [details]
+  
 ## Evals
 
 ```bash
