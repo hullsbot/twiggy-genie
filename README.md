@@ -112,9 +112,9 @@ Sign up in the app, or get a token from `POST /api/eval/token` (see "Get a test 
 - Hinglish: left to the model, not covered by evals
 
 ## AI usage log
-- Tool used: [name]
-- Used for: [code, docs, debugging]
-- What I checked or changed myself: [details]
+- Tools used: Claude
+- Used for: code, submission summary, README sections and interpreting eval errors
+- What I checked or changed myself: ran the eval script and found that the Gemini quota was exhausted, so no results are reported
   
 ## Evals
 
@@ -129,7 +129,7 @@ npm run eval -- --delay-ms 4000 # slow down for free-tier rate limits
 Each intent runs end to end (Genie → MCP → Commerce API). It is scored from the **final database state and tool trace**, not from the model's wording. Full details are in ARCHITECTURE.md. The block below is rewritten by `npm run eval`; raw data is in `evals/results.json`.
 
 <!-- EVAL_RESULTS_START -->
-_Not run yet. Run `npm run eval` to fill this in._
+No valid results yet. The last run could not complete model calls because the Gemini API quota was exhausted, so no success metrics are reported.
 <!-- EVAL_RESULTS_END -->
 
 ## Deploy (Render)
