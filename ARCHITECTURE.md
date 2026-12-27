@@ -61,7 +61,7 @@ Reported: success rate, violations, guardrail interventions (how often the serve
 
 **Ask vs act.** See above: ask only when no action is defensible; act otherwise; never ask what the server already knows; code enforces the confirm step.
 
-**One eval failure and what I changed.** _Fill this in after your first `npm run eval`: open `evals/results.json`, pick one failed intent, and write: what happened, the root cause (prompt, gate, tool description or scoring), the change you made, and the re-run result._
+**One eval failure and what I changed.** Evals were not run before the submission deadline, so there is no eval failure to report yet. See the real bug found during development below.
 
 Real bug found while building (for the same question): after each turn I stored only the final assistant message, so the model forgot the cart and confirmation id on the next turn. The scripted-model gate test caught it; the fix keeps every step's messages.
 
